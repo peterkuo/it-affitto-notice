@@ -1,0 +1,1825 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="IT Rental Notice &amp; Deposit — checks Italian residential lease notice periods (4+4, 3+2, transitorio, studenti), 3-month deposit cap, and MEF statutory interest offline.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="IT Rental Notice &amp; Deposit">
+  <meta property="og:description" content="Check Italian residential lease notice deadlines (L. 431/1998), 3-month deposit cap (L. 392/1978), and MEF 2025–2026 statutory interest offline.">
+  <title>IT Rental Notice &amp; Deposit</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --ink: #252f28;
+  --muted: #5b665e;
+  --accent: #2f5746;
+  --accent-soft: #e6eee9;
+  --warn: #9a5b13;
+  --warn-soft: #fbf2e1;
+  --danger: #a63429;
+  --danger-soft: #faeae8;
+  --line: #e2e0d5;
+  --soft: #ebe8dd;
+  --radius: 14px;
+  --tap-min: 44px;
+  font: 100%/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+* { box-sizing: border-box }
+
+/* Keep the backdrop full-bleed and the header below the upper blur. */
+:root { --top-gap: 40px }
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(40px, 6svh, 72px) }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 28px }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+}
+
+main {
+  width: min(100%, 48rem);
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.title-row strong {
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.region-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.ver-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  user-select: text;
+}
+
+.beta-tag { color: var(--muted); font-weight: 500 }
+.byline { color: var(--muted); opacity: 0.85 }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+button, select, input[type="number"], input[type="date"], #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  font: inherit;
+  border: 0;
+  border-radius: 11px;
+  background: var(--soft);
+  color: inherit;
+  padding: 8px 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#language {
+  min-width: max(7.4rem, 112px);
+  max-width: none;
+  white-space: nowrap;
+  font-size: 0.94rem;
+}
+
+button:active { filter: brightness(0.92) }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.hero-card { gap: 10px }
+
+.hero-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.status-pill {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.status-pill[data-status="urgent"] { background: var(--warn-soft); color: var(--warn) }
+.status-pill[data-status="missed"],
+.status-pill[data-status="over"] { background: var(--danger-soft); color: var(--danger) }
+
+.hero-metric {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+#heroDateValue {
+  font-size: clamp(1.85rem, 6vw, 2.65rem);
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.sub-metric {
+  font-size: 0.92rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 0.9rem;
+}
+
+.foot-pair {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.num { font-variant-numeric: tabular-nums }
+.muted { color: var(--muted); font-size: 0.84rem }
+.accent-text { color: var(--accent) }
+.danger-text { color: var(--danger) }
+
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.inline-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.lease-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.seg-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 4px;
+  min-height: 52px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  text-align: center;
+}
+
+.seg-btn strong {
+  font-size: 0.9rem;
+  line-height: 1.2;
+}
+
+.seg-btn small {
+  font-size: 0.72rem;
+  color: var(--muted);
+  line-height: 1.2;
+}
+
+.seg-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.seg-btn[aria-pressed="true"] small { color: #e6eee9 }
+
+.pill-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.pill-sm {
+  min-width: 52px;
+  min-height: 44px;
+  padding: 6px 10px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.pill-sm[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.mode-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mode-btn {
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 8px 10px;
+  min-height: 46px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  line-height: 1.25;
+}
+
+.mode-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.num-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+input[type="date"] {
+  width: 100%;
+  min-width: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  cursor: text;
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.stepper button {
+  min-width: 48px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  background: var(--soft);
+}
+
+.stepper input[type="number"] {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  cursor: text;
+}
+
+.chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chart-title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.svg-wrap {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+#timelineSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.breakdown-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.bd-cell {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: grid;
+  gap: 2px;
+}
+
+.bd-cell span {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.bd-cell strong { font-size: 0.92rem }
+
+.action-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.btn-secondary {
+  flex: 1 1 12rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 600;
+  background: var(--soft);
+  border: 1px solid var(--line);
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  padding: 8px 14px;
+}
+
+.btn-ico {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+@media (max-width: 600px) {
+  .lease-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .mode-row { grid-template-columns: 1fr }
+  .num-grid { grid-template-columns: 1fr }
+  .breakdown-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}
+
+/* Help dialog & template update/history/footer rules */
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #262d294d }
+dialog form { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+h2 { margin: 0 }
+h3 { margin: 1rem 0 .25rem; font-size: 1rem }
+p { margin-top: .25rem }
+
+.share-top {
+  width: 100%;
+  margin-top: 12px;
+  margin-bottom: 6px;
+}
+
+.help-section {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+#offline { display: block; margin-top: 1rem; text-align: center; text-decoration: none }
+footer { border-top: 1px solid #d3d3c9; margin-top: 1.5rem; padding-top: 1rem; font-size: .92rem }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center }
+footer a, summary { color: var(--accent); cursor: pointer }
+pre { white-space: pre-wrap; overflow-wrap: anywhere }
+
+#update[hidden] { display: none }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--soft); overflow-wrap: anywhere; margin-top: 12px }
+#update:disabled { opacity: .6 }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: .94rem }
+#offline { overflow-wrap: anywhere }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line, #d3d3c9); overflow-wrap: anywhere }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer }
+#versions[open] { padding-bottom: 10px }
+#versions p { margin: 6px 0 12px; font-size: .94rem; line-height: 1.5 }
+.current-version { font-weight: 600 }
+#pastVersions { list-style: none; padding: 0; margin: 0 }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line, #d3d3c9); flex-wrap: wrap }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums }
+#pastVersions time { display: block; font-weight: 400; font-size: .85rem; color: var(--muted) }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--soft); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100% }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer }
+#versions [hidden] { display: none }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px }
+#pastVersions a:active { opacity: .72 }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: .92rem;
+  max-width: min(92vw, 26rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+#toast:popover-open, #toast.show { opacity: 1 }
+#toast.has-action { pointer-events: auto }
+#undoBtn[hidden] { display: none }
+#undoBtn {
+  min-width: auto;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">IT Rental Notice &amp; Deposit</strong>
+          <span class="region-badge" data-text="regionBadge">Italy · IT</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span id="heroLabel" class="label" data-text="heroLabelNotice">Earliest legal move-out date</span>
+        <span id="noticeStatusPill" class="status-pill" data-status="ready">Notice plan ready</span>
+      </div>
+      <div class="hero-metric">
+        <output id="heroDateValue" dir="ltr">2027-06-27</output>
+        <span id="noticeSub" class="sub-metric"></span>
+      </div>
+      <div class="hero-foot">
+        <div class="foot-pair">
+          <span class="muted" data-text="cycleEndLabel">Next lease cycle end</span>
+          <strong id="cycleEndValue" class="num" dir="ltr">—</strong>
+        </div>
+        <div class="foot-pair foot-right">
+          <span class="muted" data-text="cycleDeadlineLabel">Renewal cutoff</span>
+          <strong id="cycleDeadlineValue" class="num" dir="ltr">—</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <span class="label" data-text="leaseTypeLabel">Italian lease type (L. 431/1998)</span>
+        <div class="lease-grid" role="group">
+          <button type="button" class="seg-btn" data-lease="4+4">
+            <strong data-text="lease44">4+4 Libero</strong>
+            <small data-text="lease44Sub">6m std</small>
+          </button>
+          <button type="button" class="seg-btn" data-lease="3+2">
+            <strong data-text="lease32">3+2 Concordato</strong>
+            <small data-text="lease32Sub">6m std</small>
+          </button>
+          <button type="button" class="seg-btn" data-lease="transitorio">
+            <strong data-text="leaseTrans">Transitorio</strong>
+            <small data-text="leaseTransSub">3m std</small>
+          </button>
+          <button type="button" class="seg-btn" data-lease="studenti">
+            <strong data-text="leaseStud">Studenti</strong>
+            <small data-text="leaseStudSub">3m std</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="inline-head">
+          <span class="label" data-text="noticeMonthsLabel">Contractual / statutory notice</span>
+          <div class="pill-row" role="group">
+            <button type="button" class="pill-sm" data-notice="1" data-text="notice1m">1 mo</button>
+            <button type="button" class="pill-sm" data-notice="2" data-text="notice2m">2 mo</button>
+            <button type="button" class="pill-sm" data-notice="3" data-text="notice3m">3 mo</button>
+            <button type="button" class="pill-sm" data-notice="6" data-text="notice6m">6 mo</button>
+          </div>
+        </div>
+        <small id="noticeStdHint" class="muted"></small>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="calcModeLabel">What are you checking?</span>
+        <div class="mode-row" role="group">
+          <button type="button" class="mode-btn" data-mode="byNotice" data-text="modeByNotice">Send notice on date → Exit date</button>
+          <button type="button" class="mode-btn" data-mode="byExit" data-text="modeByExit">Target move-out → Deadline</button>
+        </div>
+      </div>
+
+      <div class="num-grid">
+        <div class="field">
+          <label for="startDate" class="label" data-text="startDateLabel">Lease start date</label>
+          <input id="startDate" type="date" min="2000-01-01" max="2040-12-31" value="2024-03-01">
+        </div>
+
+        <div class="field">
+          <label id="refDateLabel" for="refDate" class="label" data-text="refNoticeLabel">Notice receipt date (Raccomandata / PEC)</label>
+          <input id="refDate" type="date" min="2016-01-01" max="2045-12-31" value="2026-12-27">
+        </div>
+
+        <div class="field">
+          <label for="rent" class="label" data-text="rentLabel">Monthly rent (€, net of condo fees)</label>
+          <div class="stepper">
+            <button id="rentDown" type="button" aria-label="-50">−50</button>
+            <input id="rent" type="number" inputmode="numeric" min="100" max="50000" step="10" value="900">
+            <button id="rentUp" type="button" aria-label="+50">+50</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="deposit" class="label" data-text="depositLabel">Security deposit paid (€)</label>
+          <div class="stepper">
+            <button id="depositDown" type="button" aria-label="-100">−100</button>
+            <input id="deposit" type="number" inputmode="numeric" min="0" max="200000" step="50" value="2700">
+            <button id="depositUp" type="button" aria-label="+100">+100</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card chart-card">
+      <div class="chart-head">
+        <h2 class="chart-title" data-text="timelineTitle">Notice Timeline &amp; Deposit Cap (L. 392/1978)</h2>
+        <span id="capStatusPill" class="status-pill" data-status="safe">Within 3-month cap</span>
+      </div>
+
+      <div class="svg-wrap">
+        <svg id="timelineSvg" viewBox="0 0 640 108" role="img" aria-label="Notice timeline"></svg>
+      </div>
+
+      <div class="breakdown-grid">
+        <div class="bd-cell">
+          <span data-text="bdMaxCap">Max legal cap (3×)</span>
+          <strong id="bdMaxCap" class="num" dir="ltr">€2,700.00</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdInterest">Statutory interest</span>
+          <strong id="bdInterest" class="num accent-text" dir="ltr">€0.00</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdRefund">Total due back</span>
+          <strong id="bdRefund" class="num" dir="ltr">€2,700.00</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdExcess">Deposit check</span>
+          <strong id="bdExcess" class="num" dir="ltr">—</strong>
+        </div>
+      </div>
+
+      <small id="interestRatesLine" class="muted num"></small>
+
+      <div class="action-row">
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy summary</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Italian Law Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <button id="share" type="button" class="btn-secondary share-top">
+      <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
+      <span data-text="share">Share tool</span>
+    </button>
+
+    <section class="help-section">
+      <h3 data-text="lawHeading">Italian Statutory Constants (2025–2026)</h3>
+      <p data-text="lawNote1"></p>
+      <p data-text="lawNote2"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=it-affitto-notice&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// (A)-class Italy-specific app: UI supports Italian (it) + English (en).
+// Unsupported primary browser languages fall back to English per webapp-kit/languages.md.
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "IT Rental Notice & Deposit",
+    "regionBadge": "Italy · IT",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & Italian Law Rules",
+    "close": "Close",
+    "share": "Share tool",
+    "shareCopied": "Link copied.",
+    "shareFailed": "Unable to share or copy the link.",
+    "heroLabelNotice": "Earliest legal move-out date",
+    "heroLabelExit": "Latest date to send notice",
+    "statusReady": "Notice plan ready",
+    "statusSafe": "On time ({d}d left)",
+    "statusUrgent": "Urgent ({d}d left)",
+    "statusMissed": "Deadline passed ({d}d ago)",
+    "noticeSub": "{m}-month notice ({days} days) via Raccomandata A/R or PEC",
+    "cycleEndLabel": "Next lease cycle end",
+    "cycleDeadlineLabel": "Renewal cutoff",
+    "leaseTypeLabel": "Italian lease type (L. 431/1998)",
+    "lease44": "4+4 Libero",
+    "lease44Sub": "6m std",
+    "lease32": "3+2 Concordato",
+    "lease32Sub": "6m std",
+    "leaseTrans": "Transitorio",
+    "leaseTransSub": "3m std",
+    "leaseStud": "Studenti",
+    "leaseStudSub": "3m std",
+    "noticeMonthsLabel": "Contractual / statutory notice",
+    "notice1m": "1 mo",
+    "notice2m": "2 mo",
+    "notice3m": "3 mo",
+    "notice6m": "6 mo",
+    "noticeCustomNote": "Statutory default for this lease is {std} mo (showing {cur} mo per contract clause).",
+    "noticeStdNote": "Matches statutory default ({std} mo) for this Italian lease type.",
+    "calcModeLabel": "What are you checking?",
+    "modeByNotice": "Send notice on date → Exit date",
+    "modeByExit": "Target move-out → Deadline",
+    "startDateLabel": "Lease start date",
+    "refNoticeLabel": "Notice receipt date (Raccomandata / PEC)",
+    "refExitLabel": "Target move-out date",
+    "rentLabel": "Monthly rent (€, net of condo fees)",
+    "depositLabel": "Security deposit paid (€)",
+    "timelineTitle": "Notice Timeline & Deposit Cap (L. 392/1978)",
+    "capStatusOk": "Within 3-month cap",
+    "capStatusOver": "Over 3-month cap (+€{excess})",
+    "tlStart": "Start",
+    "tlSend": "Send notice",
+    "tlExit": "Move-out",
+    "tlCycle": "Cycle end",
+    "bdMaxCap": "Max legal cap (3×)",
+    "bdInterest": "Statutory interest",
+    "bdRefund": "Total due back",
+    "bdExcess": "Deposit check",
+    "excessNone": "Compliant ({m}×)",
+    "excessOver": "Illegal +€{excess} ({m}×)",
+    "interestRatesLine": "MEF legal interest ({days}d): {rates}",
+    "interestProjectedNote": " · 2027+ uses 2026 MEF rate (1.60%)",
+    "copySummary": "Copy summary",
+    "reset": "Reset",
+    "copied": "Summary copied to clipboard.",
+    "copyFallback": "Copy failed. Please select and copy from screen.",
+    "resetDone": "Inputs reset.",
+    "undo": "Undo",
+    "disclaimerShort": "Local estimate only (Italy L. 431/1998, L. 392/1978, MEF 2025–2026 rates). Not formal legal or tax advice.",
+    "lawHeading": "Italian Statutory Constants (2025–2026)",
+    "lawNote1": "• Notice periods (L. 431/1998 art. 3 c. 6 & DM 16/01/2017): 4+4 canone libero and 3+2 canone concordato require 6 months' notice by Raccomandata A/R or PEC (unless a shorter term is written in the contract); studenti universitari and transitorio contracts typically use 3 months (verify territorial agreements).",
+    "lawNote2": "• Deposit cap & interest (L. 392/1978 art. 11 & C.C. art. 1284): Security deposit cannot exceed 3 months' base rent (excluding spese condominiali). Excess clauses are void. The landlord must pay annual statutory simple interest: 2020: 0.05%, 2021: 0.01%, 2022: 1.25%, 2023: 5.00%, 2024: 2.50%, 2025: 2.00% (DM MEF 10/12/2024, GU 294), 2026: 1.60% (DM MEF 10/12/2025, GU 289).",
+    "regionHeading": "Applicable Region & Disclaimer",
+    "regionNotice": "Designed strictly for Italian residential leases (Italy / IT). Calculations run 100% locally in your browser with no server uploads. Verify exact clauses in your registered contratto di locazione before sending formal disdetta.",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
+    "feedback": "Report issue / suggestion / wish",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "summaryTemplate": "Italy Rental Notice & Deposit ({lease})\nStart: {start} · Notice: {noticeMonths} mo\nSend notice by: {sendDate} -> Move-out: {exitDate}\nNext cycle end: {cycleEnd} (cutoff: {cycleCutoff})\nRent: €{rent}/mo · Deposit: €{deposit} (3x cap: €{cap})\nLegal interest: €{interest} · Total due back: €{total}"
+  },
+  "it": {
+    "name": "Italiano",
+    "appTitle": "Preavviso & Deposito Affitto",
+    "regionBadge": "Italia · IT",
+    "language": "Lingua",
+    "auto": "Automatica",
+    "help": "Guida e Normativa Italiana",
+    "close": "Chiudi",
+    "share": "Condividi strumento",
+    "shareCopied": "Link copiato.",
+    "shareFailed": "Impossibile condividere o copiare il link.",
+    "heroLabelNotice": "Prima data legale di rilascio",
+    "heroLabelExit": "Termine ultimo invio disdetta",
+    "statusReady": "Piano disdetta pronto",
+    "statusSafe": "In tempo ({d} gg)",
+    "statusUrgent": "Urgente ({d} gg)",
+    "statusMissed": "Termine scaduto ({d} gg fa)",
+    "noticeSub": "Preavviso di {m} mesi ({days} giorni) tramite Raccomandata A/R o PEC",
+    "cycleEndLabel": "Prossima scadenza ciclo",
+    "cycleDeadlineLabel": "Termine rinnovo",
+    "leaseTypeLabel": "Tipologia contratto (L. 431/1998)",
+    "lease44": "4+4 Libero",
+    "lease44Sub": "6 mesi std",
+    "lease32": "3+2 Concordato",
+    "lease32Sub": "6 mesi std",
+    "leaseTrans": "Transitorio",
+    "leaseTransSub": "3 mesi std",
+    "leaseStud": "Studenti",
+    "leaseStudSub": "3 mesi std",
+    "noticeMonthsLabel": "Mesi di preavviso",
+    "notice1m": "1 mese",
+    "notice2m": "2 mesi",
+    "notice3m": "3 mesi",
+    "notice6m": "6 mesi",
+    "noticeCustomNote": "Il preavviso legale standard è {std} mesi (impostato a {cur} mesi da clausola contrattuale).",
+    "noticeStdNote": "Conforme al preavviso legale standard ({std} mesi) per questo contratto.",
+    "calcModeLabel": "Modalità di calcolo",
+    "modeByNotice": "Invio disdetta → Data uscita",
+    "modeByExit": "Data uscita → Entro quando inviare",
+    "startDateLabel": "Data decorrenza contratto",
+    "refNoticeLabel": "Data ricezione Raccomandata / PEC",
+    "refExitLabel": "Data uscita desiderata",
+    "rentLabel": "Canone mensile (€, escluse spese)",
+    "depositLabel": "Deposito cauzionale versato (€)",
+    "timelineTitle": "Cronoprogramma e Limite Cauzione (L. 392/1978)",
+    "capStatusOk": "Entro limite 3 mensilità",
+    "capStatusOver": "Oltre limite 3 mesi (+€{excess})",
+    "tlStart": "Inizio",
+    "tlSend": "Invio disdetta",
+    "tlExit": "Rilascio",
+    "tlCycle": "Fine ciclo",
+    "bdMaxCap": "Limite legale (3×)",
+    "bdInterest": "Interessi legali",
+    "bdRefund": "Totale da restituire",
+    "bdExcess": "Verifica cauzione",
+    "excessNone": "Conforme ({m}×)",
+    "excessOver": "Eccedenza +€{excess} ({m}×)",
+    "interestRatesLine": "Interessi legali MEF ({days} gg): {rates}",
+    "interestProjectedNote": " · 2027+ stimato al tasso MEF 2026 (1,60%)",
+    "copySummary": "Copia riepilogo",
+    "reset": "Ripristina",
+    "copied": "Riepilogo copiato negli appunti.",
+    "copyFallback": "Copia non riuscita. Seleziona e copia i dati dallo schermo.",
+    "resetDone": "Valori ripristinati.",
+    "undo": "Annulla",
+    "disclaimerShort": "Solo stima locale (Italia L. 431/1998, L. 392/1978, tassi MEF 2025–2026). Non costituisce consulenza legale o fiscale.",
+    "lawHeading": "Riferimenti Normativi Italia (2025–2026)",
+    "lawNote1": "• Preavviso (L. 431/1998 art. 3 c. 6 e DM 16/01/2017): nei contratti 4+4 e 3+2 il preavviso legale del conduttore è di 6 mesi tramite Raccomandata A/R o PEC (salvo termine più breve previsto in contratto); per studenti universitari e uso transitorio è in genere di 3 mesi (verificare accordi territoriali).",
+    "lawNote2": "• Cauzione e interessi legali (L. 392/1978 art. 11 e art. 1284 c.c.): il deposito cauzionale non può superare 3 mensilità di canone (escluse spese condominiali). Produce interessi legali annui: 2020: 0,05%, 2021: 0,01%, 2022: 1,25%, 2023: 5,00%, 2024: 2,50%, 2025: 2,00% (DM MEF 10/12/2024, GU 294), 2026: 1,60% (DM MEF 10/12/2025, GU 289).",
+    "regionHeading": "Ambito Geografico e Avvertenze",
+    "regionNotice": "Strumento dedicato esclusivamente alle locazioni abitative in Italia (IT). Tutti i calcoli avvengono localmente nel browser senza invio dati. Verifica sempre le clausole del tuo contratto registrato prima di inviare la disdetta formale.",
+    "pastTitle": "Versioni precedenti",
+    "pastCurrent": "Versione attuale",
+    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale resta invariata.",
+    "openPast": "Apri",
+    "savePast": "Scarica",
+    "pastAll": "Mostra tutte le versioni",
+    "pastLoading": "Caricamento…",
+    "pastEmpty": "Nessuna versione precedente disponibile.",
+    "pastUnavailable": "Connettiti a Internet e riapri la cronologia per riprovare.",
+    "installApple": "In Safari, tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
+    "installAndroid": "In Chrome, apri il menu ⋮ e scegli Installa o Aggiungi a schermata Home, poi segui le istruzioni.",
+    "download": "Scarica HTML offline",
+    "browserUpdates": "Il browser controlla gli aggiornamenti all'apertura della pagina.",
+    "updates": "Per aggiornare l'app installata, premi «Controlla aggiornamenti e installa». La nuova versione sarà attiva al prossimo avvio.",
+    "downloadHelp": "Salva la versione attuale come file HTML offline. Non aggiorna l'app installata: riscarica il file per ottenere una versione più recente.",
+    "fixedVersion": "Il file HTML offline non si aggiorna mai automaticamente, nemmeno online. Riscaricalo per avere una nuova versione.",
+    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti semplificano la giornata, spero che portino Taiwan un po' più vicino al tuo cuore.",
+    "moreApps": "Altre app di TaiOne ↗",
+    "moreAppsAria": "Altre app di TaiOne (apre una nuova scheda)",
+    "feedback": "Segnala problema / suggerimento / richiesta",
+    "checkUpdate": "Controlla aggiornamenti e installa",
+    "checking": "Verifica in corso…",
+    "latest": "Sei già all'ultima versione.",
+    "updated": "Aggiornamento salvato. Verrà applicato al prossimo avvio.",
+    "updateFailed": "Aggiornamento non riuscito. Riprova quando sei online.",
+    "summaryTemplate": "Preavviso & Deposito Affitto Italia ({lease})\nDecorrenza: {start} · Preavviso: {noticeMonths} mesi\nInvio disdetta entro: {sendDate} -> Rilascio: {exitDate}\nFine ciclo: {cycleEnd} (termine disdetta: {cycleCutoff})\nCanone: €{rent}/mese · Cauzione: €{deposit} (limite 3×: €{cap})\nInteressi legali: €{interest} · Totale da restituire: €{total}"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base] = String(tag).toLowerCase().replaceAll('_', '-').split('-');
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Italian Residential Tenancy Rules (Legge 431/1998, Legge 392/1978, Codice Civile art. 1284)
+// Statutory legal interest rates set by MEF Decrees (2016–2026).
+const LEASE_TYPES = Object.freeze({
+  '4+4': Object.freeze({
+    id: '4+4',
+    defaultNoticeMonths: 6,
+    firstCycleMonths: 48,
+    nextCycleMonths: 48,
+    hasAutoRenewal: true
+  }),
+  '3+2': Object.freeze({
+    id: '3+2',
+    defaultNoticeMonths: 6,
+    firstCycleMonths: 36,
+    nextCycleMonths: 24,
+    hasAutoRenewal: true
+  }),
+  transitorio: Object.freeze({
+    id: 'transitorio',
+    defaultNoticeMonths: 3,
+    firstCycleMonths: 12,
+    nextCycleMonths: 0,
+    hasAutoRenewal: false
+  }),
+  studenti: Object.freeze({
+    id: 'studenti',
+    defaultNoticeMonths: 3,
+    firstCycleMonths: 12,
+    nextCycleMonths: 12,
+    hasAutoRenewal: true
+  })
+});
+
+const STATUTORY_RATES = Object.freeze({
+  2016: 0.0020,
+  2017: 0.0010,
+  2018: 0.0030,
+  2019: 0.0080,
+  2020: 0.0005,
+  2021: 0.0001,
+  2022: 0.0125,
+  2023: 0.0500,
+  2024: 0.0250,
+  2025: 0.0200,
+  2026: 0.0160
+});
+
+const MIN_KNOWN_YEAR = 2016;
+const MAX_KNOWN_YEAR = 2026;
+const ALLOWED_NOTICE_MONTHS = Object.freeze([1, 2, 3, 6]);
+
+function isLeapYear(year) {
+  return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+}
+
+function daysInYear(year) {
+  return isLeapYear(year) ? 366 : 365;
+}
+
+function daysInMonthUTC(year, month) {
+  return new Date(Date.UTC(year, month, 0)).getUTCDate();
+}
+
+function formatISODate(year, month, day) {
+  return (
+    String(year).padStart(4, '0') + '-' +
+    String(month).padStart(2, '0') + '-' +
+    String(day).padStart(2, '0')
+  );
+}
+
+function parseISODate(str) {
+  if (typeof str !== 'string') return null;
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str.trim());
+  if (!match) return null;
+  const y = Number(match[1]);
+  const m = Number(match[2]);
+  const d = Number(match[3]);
+  if (m < 1 || m > 12 || d < 1 || d > daysInMonthUTC(y, m)) return null;
+  return { y, m, d };
+}
+
+function toUTCDateMs(iso) {
+  const p = parseISODate(iso);
+  if (!p) return NaN;
+  return Date.UTC(p.y, p.m - 1, p.d);
+}
+
+function addMonthsISO(iso, months) {
+  const p = parseISODate(iso);
+  if (!p) return null;
+  const totalMonths = (p.y * 12 + (p.m - 1)) + Math.trunc(months);
+  const ty = Math.floor(totalMonths / 12);
+  const tm = ((totalMonths % 12) + 12) % 12 + 1;
+  const td = Math.min(p.d, daysInMonthUTC(ty, tm));
+  return formatISODate(ty, tm, td);
+}
+
+function diffDaysISO(startIso, endIso) {
+  const a = toUTCDateMs(startIso);
+  const b = toUTCDateMs(endIso);
+  if (!Number.isFinite(a) || !Number.isFinite(b)) return 0;
+  return Math.round((b - a) / 86400000);
+}
+
+function rateForYear(year) {
+  if (year <= MIN_KNOWN_YEAR) return STATUTORY_RATES[MIN_KNOWN_YEAR];
+  if (year >= MAX_KNOWN_YEAR) return STATUTORY_RATES[MAX_KNOWN_YEAR];
+  return STATUTORY_RATES[year];
+}
+
+function clampNumber(val, min, max, fallback) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, n));
+}
+
+function normalizeDate(val, minYear, maxYear, fallback) {
+  const p = parseISODate(val);
+  if (!p || p.y < minYear || p.y > maxYear) return fallback;
+  return formatISODate(p.y, p.m, p.d);
+}
+
+function normalizeConfig(raw = {}, todayIso = '2026-12-27') {
+  const safeToday = normalizeDate(todayIso, 2016, 2045, '2026-12-27');
+  const leaseType = Object.hasOwn(LEASE_TYPES, raw.leaseType) ? raw.leaseType : '4+4';
+  const defaultMonths = LEASE_TYPES[leaseType].defaultNoticeMonths;
+  const rawNotice = Number(raw.noticeMonths);
+  const noticeMonths = ALLOWED_NOTICE_MONTHS.includes(rawNotice) ? rawNotice : defaultMonths;
+  const calcMode = raw.calcMode === 'byExit' ? 'byExit' : 'byNotice';
+  const startDate = normalizeDate(raw.startDate, 2000, 2040, '2024-03-01');
+  const referenceDate = normalizeDate(raw.referenceDate, 2016, 2045, safeToday);
+  const monthlyRent = Math.round(clampNumber(raw.monthlyRent, 100, 50000, 900));
+  const depositPaid = Math.round(clampNumber(raw.depositPaid, 0, 200000, 2700));
+  return {
+    leaseType,
+    noticeMonths,
+    calcMode,
+    startDate,
+    referenceDate,
+    monthlyRent,
+    depositPaid
+  };
+}
+
+// Compute Italian statutory simple interest (Art. 1284 c.c. + Art. 11 L. 392/1978)
+// pro-rata across calendar years from startDate (inclusive) to endDate (exclusive).
+function calcStatutoryInterest(principal, startDate, endDate) {
+  const principalNum = Math.max(0, Number(principal) || 0);
+  if (principalNum <= 0 || diffDaysISO(startDate, endDate) <= 0) {
+    return {
+      totalInterest: 0,
+      totalDays: 0,
+      usesProjectedRate: false,
+      breakdown: []
+    };
+  }
+  const start = parseISODate(startDate);
+  const end = parseISODate(endDate);
+  if (!start || !end) {
+    return { totalInterest: 0, totalDays: 0, usesProjectedRate: false, breakdown: [] };
+  }
+
+  let rawSum = 0;
+  let totalDays = 0;
+  let usesProjectedRate = false;
+  const breakdown = [];
+
+  for (let year = start.y; year <= end.y; year++) {
+    const yearStart = formatISODate(year, 1, 1);
+    const nextYearStart = formatISODate(year + 1, 1, 1);
+    const segStart = startDate > yearStart ? startDate : yearStart;
+    const segEnd = endDate < nextYearStart ? endDate : nextYearStart;
+    const days = diffDaysISO(segStart, segEnd);
+    if (days <= 0) continue;
+
+    const rate = rateForYear(year);
+    const yDays = daysInYear(year);
+    if (year > MAX_KNOWN_YEAR) usesProjectedRate = true;
+    const exactInterest = principalNum * rate * (days / yDays);
+    rawSum += exactInterest;
+    totalDays += days;
+    breakdown.push({
+      year,
+      rate,
+      days,
+      yearDays: yDays,
+      interest: Math.round(exactInterest * 100) / 100
+    });
+  }
+
+  return {
+    totalInterest: Math.round(rawSum * 100) / 100,
+    totalDays,
+    usesProjectedRate,
+    breakdown
+  };
+}
+
+function computeNextCycleEnd(startDate, leaseType, anchorDate) {
+  const spec = LEASE_TYPES[leaseType] || LEASE_TYPES['4+4'];
+  let cycleEnd = addMonthsISO(startDate, spec.firstCycleMonths);
+  let cycleIndex = 1;
+  if (spec.hasAutoRenewal && spec.nextCycleMonths > 0) {
+    let guard = 0;
+    while (cycleEnd < anchorDate && guard < 40) {
+      cycleEnd = addMonthsISO(cycleEnd, spec.nextCycleMonths);
+      cycleIndex++;
+      guard++;
+    }
+  }
+  return { nextCycleEnd: cycleEnd, cycleIndex };
+}
+
+function computeRentalCheck(raw = {}, todayIso = '2026-12-27') {
+  const safeToday = normalizeDate(todayIso, 2016, 2045, '2026-12-27');
+  const config = normalizeConfig(raw, safeToday);
+  const spec = LEASE_TYPES[config.leaseType];
+  const isStatutoryNotice = config.noticeMonths === spec.defaultNoticeMonths;
+
+  const noticeSentDate = config.calcMode === 'byNotice'
+    ? config.referenceDate
+    : addMonthsISO(config.referenceDate, -config.noticeMonths);
+  const effectiveExitDate = config.calcMode === 'byNotice'
+    ? addMonthsISO(config.referenceDate, config.noticeMonths)
+    : config.referenceDate;
+
+  const noticeWindowDays = diffDaysISO(noticeSentDate, effectiveExitDate);
+  const daysUntilDeadline = diffDaysISO(safeToday, noticeSentDate);
+
+  let noticeStatus = 'ready';
+  if (config.calcMode === 'byExit') {
+    if (daysUntilDeadline < 0) noticeStatus = 'missed';
+    else if (daysUntilDeadline <= 14) noticeStatus = 'urgent';
+    else noticeStatus = 'safe';
+  } else {
+    noticeStatus = 'ready';
+  }
+
+  const { nextCycleEnd, cycleIndex } = computeNextCycleEnd(config.startDate, config.leaseType, safeToday);
+  const cycleNoticeDeadline = addMonthsISO(nextCycleEnd, -config.noticeMonths);
+
+  const maxLegalDeposit = Math.round(config.monthlyRent * 3 * 100) / 100;
+  const excessDeposit = Math.max(0, Math.round((config.depositPaid - maxLegalDeposit) * 100) / 100);
+  const isOverCap = config.depositPaid > maxLegalDeposit + 0.005;
+  const depositMonths = config.monthlyRent > 0 ? Math.round((config.depositPaid / config.monthlyRent) * 10) / 10 : 0;
+
+  const interestEndDate = effectiveExitDate > config.startDate ? effectiveExitDate : config.startDate;
+  const interest = calcStatutoryInterest(config.depositPaid, config.startDate, interestEndDate);
+  const totalRefundDue = Math.round((config.depositPaid + interest.totalInterest) * 100) / 100;
+
+  return {
+    config,
+    todayIso: safeToday,
+    spec,
+    isStatutoryNotice,
+    noticeSentDate,
+    effectiveExitDate,
+    noticeWindowDays,
+    daysUntilDeadline,
+    noticeStatus,
+    nextCycleEnd,
+    cycleIndex,
+    cycleNoticeDeadline,
+    maxLegalDeposit,
+    excessDeposit,
+    isOverCap,
+    depositMonths,
+    interestEndDate,
+    interest,
+    totalRefundDue
+  };
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    LEASE_TYPES,
+    STATUTORY_RATES,
+    ALLOWED_NOTICE_MONTHS,
+    parseISODate,
+    addMonthsISO,
+    diffDaysISO,
+    rateForYear,
+    normalizeConfig,
+    calcStatutoryInterest,
+    computeNextCycleEnd,
+    computeRentalCheck
+  };
+}
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const storageKey = 'it-affitto-notice.language';
+const stateKey = 'it-affitto-notice.state.v1';
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const toastText = el('toastText');
+const undoBtn = el('undoBtn');
+
+function getTodayISO() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  const iso = `${y}-${m}-${d}`;
+  return y >= 2016 && y <= 2045 ? iso : '2026-12-27';
+}
+
+const DEFAULT_STATE = Object.freeze({
+  leaseType: '4+4',
+  noticeMonths: 6,
+  calcMode: 'byNotice',
+  startDate: '2024-03-01',
+  referenceDate: getTodayISO(),
+  monthlyRent: 900,
+  depositPaid: 2700
+});
+
+let state = loadState();
+let lastUndoSnapshot = null;
+let toastTimer = 0;
+
+function showToast(message, options = {}) {
+  if (!toast || !toastText) return;
+  const durationMs = options.durationMs ?? 1800;
+  clearTimeout(toastTimer);
+  toastText.textContent = String(message ?? '');
+  if (options.canUndo && undoBtn) {
+    undoBtn.hidden = false;
+    toast.classList.add('has-action');
+  } else if (undoBtn) {
+    undoBtn.hidden = true;
+    toast.classList.remove('has-action');
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show', 'has-action');
+    if (undoBtn) undoBtn.hidden = true;
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }, durationMs);
+}
+
+function loadState() {
+  const today = getTodayISO();
+  try {
+    const raw = localStorage.getItem(stateKey);
+    if (!raw) return normalizeConfig(DEFAULT_STATE, today);
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return normalizeConfig(DEFAULT_STATE, today);
+    return normalizeConfig(parsed, today);
+  } catch {
+    return normalizeConfig(DEFAULT_STATE, today);
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(stateKey, JSON.stringify({ ...state, schemaVersion: 1 }));
+  } catch {
+    // Ignore storage quota or private mode restrictions cleanly.
+  }
+}
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function formatEur(amount, decimals = 2) {
+  return '€' + Number(amount).toLocaleString('en-US', {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals
+  });
+}
+
+function formatDisplayDate(iso, code) {
+  const p = parseISODate(iso);
+  if (!p) return iso;
+  if (code === 'it') {
+    return String(p.d).padStart(2, '0') + '/' + String(p.m).padStart(2, '0') + '/' + p.y;
+  }
+  return iso;
+}
+
+function translate() {
+  const code = currentLang();
+  const t = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = 'ltr';
+  document.title = t.appTitle;
+  el('appTitle').textContent = t.appTitle;
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) {
+    const node = el(id);
+    if (node) node.setAttribute('aria-label', t[id]);
+  }
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (Object.hasOwn(t, key)) node.textContent = t[key];
+  }
+  const moreApps = el('moreApps');
+  if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'it-affitto-notice', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  render();
+}
+
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem(storageKey, choice);
+    else localStorage.removeItem(storageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+el('help').onclick = () => dialog.showModal();
+
+const shareBtn = el('share');
+if (shareBtn) {
+  shareBtn.onclick = async () => {
+    const t = messages[currentLang()];
+    const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
+    const title = document.title;
+    const summary = url ? `${title} — ${url}` : title;
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share(url ? { title, text: title, url } : { title, text: title });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(summary);
+        showToast(t.shareCopied);
+        return;
+      } catch {}
+    }
+    try {
+      const area = document.createElement('textarea');
+      area.value = summary;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.append(area);
+      area.select();
+      const ok = document.execCommand('copy');
+      area.remove();
+      showToast(ok ? t.shareCopied : t.shareFailed);
+    } catch {
+      showToast(t.shareFailed);
+    }
+  };
+}
+
+function svgEl(tag, attrs = {}, text = '') {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+  if (text) node.textContent = text;
+  return node;
+}
+
+function renderTimeline(result, code) {
+  const svg = el('timelineSvg');
+  if (!svg) return;
+  const t = messages[code];
+  const W = 640;
+  const H = 108;
+  const padL = 56;
+  const padR = 56;
+  const trackY = 54;
+  const plotW = W - padL - padR;
+
+  const nodes = [];
+  const points = [
+    { key: 'start', label: t.tlStart, date: result.config.startDate, color: '#5b665e', top: false },
+    { key: 'send', label: t.tlSend, date: result.noticeSentDate, color: '#9a5b13', top: true },
+    { key: 'exit', label: t.tlExit, date: result.effectiveExitDate, color: '#2f5746', top: false },
+    { key: 'cycle', label: t.tlCycle, date: result.nextCycleEnd, color: '#5b665e', top: true }
+  ];
+
+  // Sort chronologically to map positions cleanly without label overlaps
+  const sorted = [...points].sort((a, b) => a.date.localeCompare(b.date));
+  const minMs = Date.parse(sorted[0].date + 'T00:00:00Z');
+  const maxMs = Date.parse(sorted[sorted.length - 1].date + 'T00:00:00Z');
+  const span = Math.max(86400000, maxMs - minMs);
+
+  const rawX = sorted.map(pt => {
+    const ms = Date.parse(pt.date + 'T00:00:00Z');
+    return padL + ((ms - minMs) / span) * plotW;
+  });
+
+  // Enforce a gentle minimum spacing between adjacent markers so labels stay readable
+  const xs = [...rawX];
+  const minGap = 96;
+  for (let i = 1; i < xs.length; i++) {
+    if (xs[i] - xs[i - 1] < minGap) xs[i] = xs[i - 1] + minGap;
+  }
+  const overflowRight = xs[xs.length - 1] - (W - padR);
+  if (overflowRight > 0) {
+    const scale = plotW / (xs[xs.length - 1] - xs[0]);
+    const base = xs[0];
+    for (let i = 0; i < xs.length; i++) xs[i] = padL + (xs[i] - base) * scale;
+  }
+
+  // Base horizontal rail
+  nodes.push(svgEl('line', {
+    x1: padL, y1: trackY, x2: W - padR, y2: trackY,
+    stroke: '#d6d3c6', 'stroke-width': 4, 'stroke-linecap': 'round'
+  }));
+
+  // Notice window highlight bar between send and exit
+  const sendIdx = sorted.findIndex(p => p.key === 'send');
+  const exitIdx = sorted.findIndex(p => p.key === 'exit');
+  if (sendIdx !== -1 && exitIdx !== -1) {
+    const x1 = Math.min(xs[sendIdx], xs[exitIdx]);
+    const x2 = Math.max(xs[sendIdx], xs[exitIdx]);
+    nodes.push(svgEl('line', {
+      x1, y1: trackY, x2, y2: trackY,
+      stroke: result.noticeStatus === 'missed' ? '#a63429' : '#2f5746',
+      'stroke-width': 6, 'stroke-linecap': 'round'
+    }));
+  }
+
+  // Draw markers and labels alternating top/bottom
+  sorted.forEach((pt, idx) => {
+    const cx = xs[idx];
+    const isTop = idx % 2 === 1;
+    const isPrimary = pt.key === 'send' || pt.key === 'exit';
+    nodes.push(svgEl('circle', {
+      cx, cy: trackY, r: isPrimary ? 7 : 5.5,
+      fill: '#fffef9', stroke: pt.color, 'stroke-width': isPrimary ? 3 : 2
+    }));
+    const labelY = isTop ? 20 : 82;
+    const dateY = isTop ? 35 : 97;
+    nodes.push(svgEl('text', {
+      x: cx, y: labelY, 'text-anchor': 'middle',
+      fill: isPrimary ? pt.color : '#5b665e',
+      'font-size': 11, 'font-weight': isPrimary ? 700 : 600
+    }, pt.label));
+    nodes.push(svgEl('text', {
+      x: cx, y: dateY, 'text-anchor': 'middle',
+      fill: '#252f28', 'font-size': 11, 'font-weight': 600
+    }, formatDisplayDate(pt.date, code)));
+  });
+
+  svg.replaceChildren(...nodes);
+}
+
+function render() {
+  const code = currentLang();
+  const t = messages[code];
+  const today = getTodayISO();
+  const result = computeRentalCheck(state, today);
+  state = result.config;
+
+  // Hero card
+  const heroLabel = el('heroLabel');
+  heroLabel.textContent = state.calcMode === 'byNotice' ? t.heroLabelNotice : t.heroLabelExit;
+  el('heroDateValue').textContent = formatDisplayDate(
+    state.calcMode === 'byNotice' ? result.effectiveExitDate : result.noticeSentDate,
+    code
+  );
+  el('noticeSub').textContent = t.noticeSub
+    .replace('{m}', String(state.noticeMonths))
+    .replace('{days}', String(result.noticeWindowDays));
+
+  const pill = el('noticeStatusPill');
+  pill.dataset.status = result.noticeStatus;
+  if (result.noticeStatus === 'ready') {
+    pill.textContent = t.statusReady;
+  } else if (result.noticeStatus === 'missed') {
+    pill.textContent = t.statusMissed.replace('{d}', String(Math.abs(result.daysUntilDeadline)));
+  } else if (result.noticeStatus === 'urgent') {
+    pill.textContent = t.statusUrgent.replace('{d}', String(result.daysUntilDeadline));
+  } else {
+    pill.textContent = t.statusSafe.replace('{d}', String(result.daysUntilDeadline));
+  }
+
+  el('cycleEndValue').textContent = formatDisplayDate(result.nextCycleEnd, code);
+  el('cycleDeadlineValue').textContent = formatDisplayDate(result.cycleNoticeDeadline, code);
+
+  // Segmented active states
+  for (const btn of document.querySelectorAll('[data-lease]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.lease === state.leaseType));
+  }
+  for (const btn of document.querySelectorAll('[data-notice]')) {
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.notice) === state.noticeMonths));
+  }
+  for (const btn of document.querySelectorAll('[data-mode]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.mode === state.calcMode));
+  }
+
+  el('noticeStdHint').textContent = (result.isStatutoryNotice ? t.noticeStdNote : t.noticeCustomNote)
+    .replace('{std}', String(result.spec.defaultNoticeMonths))
+    .replace('{cur}', String(state.noticeMonths));
+
+  el('refDateLabel').textContent = state.calcMode === 'byNotice' ? t.refNoticeLabel : t.refExitLabel;
+
+  // Sync inputs without overwriting active typing
+  const startInput = el('startDate');
+  if (document.activeElement !== startInput) startInput.value = state.startDate;
+  const refInput = el('refDate');
+  if (document.activeElement !== refInput) refInput.value = state.referenceDate;
+  const rentInput = el('rent');
+  if (document.activeElement !== rentInput) rentInput.value = String(state.monthlyRent);
+  const depInput = el('deposit');
+  if (document.activeElement !== depInput) depInput.value = String(state.depositPaid);
+
+  // Deposit & timeline card
+  const capPill = el('capStatusPill');
+  capPill.dataset.status = result.isOverCap ? 'over' : 'safe';
+  capPill.textContent = result.isOverCap
+    ? t.capStatusOver.replace('{excess}', Math.round(result.excessDeposit).toLocaleString('en-US'))
+    : t.capStatusOk;
+
+  el('bdMaxCap').textContent = formatEur(result.maxLegalDeposit, 2);
+  el('bdInterest').textContent = formatEur(result.interest.totalInterest, 2);
+  el('bdRefund').textContent = formatEur(result.totalRefundDue, 2);
+
+  const excessEl = el('bdExcess');
+  excessEl.classList.toggle('danger-text', result.isOverCap);
+  excessEl.classList.toggle('accent-text', !result.isOverCap);
+  excessEl.textContent = result.isOverCap
+    ? t.excessOver.replace('{excess}', Math.round(result.excessDeposit).toLocaleString('en-US')).replace('{m}', String(result.depositMonths))
+    : t.excessNone.replace('{m}', String(result.depositMonths));
+
+  const rateParts = result.interest.breakdown.map(row =>
+    `${row.year} (${(row.rate * 100).toFixed(2)}%): ${formatEur(row.interest, 2)}`
+  );
+  el('interestRatesLine').textContent = (rateParts.length
+    ? t.interestRatesLine.replace('{days}', String(result.interest.totalDays)).replace('{rates}', rateParts.join(' · '))
+    : t.interestRatesLine.replace('{days}', '0').replace('{rates}', '€0.00')) +
+    (result.interest.usesProjectedRate ? t.interestProjectedNote : '');
+
+  renderTimeline(result, code);
+}
+
+// Event wiring
+for (const btn of document.querySelectorAll('[data-lease]')) {
+  btn.onclick = () => {
+    const nextLease = btn.dataset.lease;
+    const defaultNotice = LEASE_TYPES[nextLease]?.defaultNoticeMonths ?? 6;
+    state = normalizeConfig({ ...state, leaseType: nextLease, noticeMonths: defaultNotice }, getTodayISO());
+    saveState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-notice]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, noticeMonths: Number(btn.dataset.notice) }, getTodayISO());
+    saveState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-mode]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, calcMode: btn.dataset.mode }, getTodayISO());
+    saveState();
+    render();
+  };
+}
+
+function updateStartDate(val) {
+  if (!parseISODate(val)) return;
+  state = normalizeConfig({ ...state, startDate: val }, getTodayISO());
+  saveState();
+  render();
+}
+
+el('startDate').oninput = () => updateStartDate(el('startDate').value);
+el('startDate').onchange = () => updateStartDate(el('startDate').value);
+el('startDate').onblur = () => { el('startDate').value = state.startDate; };
+
+function updateRefDate(val) {
+  if (!parseISODate(val)) return;
+  state = normalizeConfig({ ...state, referenceDate: val }, getTodayISO());
+  saveState();
+  render();
+}
+
+el('refDate').oninput = () => updateRefDate(el('refDate').value);
+el('refDate').onchange = () => updateRefDate(el('refDate').value);
+el('refDate').onblur = () => { el('refDate').value = state.referenceDate; };
+
+function updateRent(next) {
+  state = normalizeConfig({ ...state, monthlyRent: next }, getTodayISO());
+  saveState();
+  render();
+}
+
+el('rentDown').onclick = () => updateRent(state.monthlyRent - 50);
+el('rentUp').onclick = () => updateRent(state.monthlyRent + 50);
+el('rent').oninput = () => {
+  const v = Number(el('rent').value);
+  if (Number.isFinite(v) && v >= 100) updateRent(v);
+};
+el('rent').onblur = () => { el('rent').value = String(state.monthlyRent); };
+
+function updateDeposit(next) {
+  state = normalizeConfig({ ...state, depositPaid: next }, getTodayISO());
+  saveState();
+  render();
+}
+
+el('depositDown').onclick = () => updateDeposit(Math.max(0, state.depositPaid - 100));
+el('depositUp').onclick = () => updateDeposit(state.depositPaid + 100);
+el('deposit').oninput = () => {
+  const v = Number(el('deposit').value);
+  if (Number.isFinite(v) && v >= 0) updateDeposit(v);
+};
+el('deposit').onblur = () => { el('deposit').value = String(state.depositPaid); };
+
+el('copySummary').onclick = async () => {
+  const code = currentLang();
+  const t = messages[code];
+  const res = computeRentalCheck(state, getTodayISO());
+  const leaseLabels = {
+    '4+4': t.lease44,
+    '3+2': t.lease32,
+    transitorio: t.leaseTrans,
+    studenti: t.leaseStud
+  };
+  const text = t.summaryTemplate
+    .replace('{lease}', leaseLabels[state.leaseType] || state.leaseType)
+    .replace('{start}', formatDisplayDate(state.startDate, code))
+    .replace('{noticeMonths}', String(state.noticeMonths))
+    .replace('{sendDate}', formatDisplayDate(res.noticeSentDate, code))
+    .replace('{exitDate}', formatDisplayDate(res.effectiveExitDate, code))
+    .replace('{cycleEnd}', formatDisplayDate(res.nextCycleEnd, code))
+    .replace('{cycleCutoff}', formatDisplayDate(res.cycleNoticeDeadline, code))
+    .replace('{rent}', state.monthlyRent.toLocaleString('en-US'))
+    .replace('{deposit}', state.depositPaid.toLocaleString('en-US'))
+    .replace('{cap}', res.maxLegalDeposit.toLocaleString('en-US'))
+    .replace('{interest}', res.interest.totalInterest.toFixed(2))
+    .replace('{total}', res.totalRefundDue.toFixed(2));
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(text);
+      showToast(t.copied);
+    } else {
+      showToast(t.copyFallback);
+    }
+  } catch {
+    showToast(t.copyFallback);
+  }
+};
+
+el('resetBtn').onclick = () => {
+  const today = getTodayISO();
+  lastUndoSnapshot = { ...state };
+  state = normalizeConfig({ ...DEFAULT_STATE, referenceDate: today }, today);
+  saveState();
+  render();
+  showToast(messages[currentLang()].resetDone, { durationMs: 4200, canUndo: true });
+};
+
+undoBtn.onclick = () => {
+  if (!lastUndoSnapshot) return;
+  state = normalizeConfig(lastUndoSnapshot, getTodayISO());
+  lastUndoSnapshot = null;
+  saveState();
+  render();
+  clearTimeout(toastTimer);
+  toast.classList.remove('show', 'has-action');
+  undoBtn.hidden = true;
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+};
+
+document.addEventListener('keydown', event => {
+  if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (!dialog.open) {
+      event.preventDefault();
+      dialog.showModal();
+    }
+  }
+});
+
+window.addEventListener('error', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+window.addEventListener('unhandledrejection', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+
+translate();
+</script>
+</body>
+</html>
