@@ -1,0 +1,14 @@
+{
+  "shellVersion": "1.1.0-shell",
+  "slug": "it-affitto-notice",
+  "defaultLang": "it",
+  "accent": "#15803d",
+  "accentSoft": "#f0fdf4",
+  "hashes": {
+    "calc-shell.js": "b0179bcbbbf1a5904df55312889423a5b1330aedc36fe9255d317654d29b877f",
+    "sw.js": "e09febf08e515e2be1aeabc362e064b8cac986af1e3336962625b670443c0350",
+    "site.js": "ff6c46e26b245d5c520c0e9310897cdaaacc413f26a4adaa1133afefb48da348",
+    "download.js": "5f08ae6675a74e40efd5382c907458f63b11e543ae1fb0ac67eb5c2fc9ccba33",
+    "style.css": "6dc47ba2900f919a922f54e076063c4ced81728705e352092bdb1be36ae33448"
+  }
+}

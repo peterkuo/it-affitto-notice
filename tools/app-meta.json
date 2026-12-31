@@ -1,0 +1,69 @@
+{
+  "slug": "it-affitto-notice",
+  "region": "IT",
+  "modelFamily": "M11",
+  "defaultLang": "it",
+  "themeColor": "#15803d",
+  "bgColor": "#f7f7f4",
+  "displayNameEn": "Italy Rental Notice & Deposit (IT)",
+  "displayNameZh": "義大利租約解約通知期檢核",
+  "shortName": "IT Affitto Notice",
+  "descriptionEn": "Calculate 2026 Italy residential lease early termination offline (Legge 431/1998): 6-month statutory notice, €67 Modello RLI termination tax (€0 under Cedolare Secca), 30-day RLI filing deadline, notice-period rent liability, and 3-month deposit cap (L. 392/1978).",
+  "langs": ["it", "en", "zh-TW"],
+  "presets": {
+    "ordinary44": {
+      "contractType": "4_plus_4",
+      "isCedolareSecca": "false",
+      "monthlyRentEur": "1000.00",
+      "contractualNoticeMonths": "6",
+      "receiptDate": "2026-01-15"
+    },
+    "cedolare44": {
+      "contractType": "4_plus_4",
+      "isCedolareSecca": "true",
+      "monthlyRentEur": "1000.00",
+      "contractualNoticeMonths": "6",
+      "receiptDate": "2026-01-15"
+    },
+    "concordato32": {
+      "contractType": "3_plus_2",
+      "isCedolareSecca": "true",
+      "monthlyRentEur": "800.00",
+      "contractualNoticeMonths": "3",
+      "receiptDate": "2026-01-15"
+    },
+    "rliMonthEnd": {
+      "contractType": "4_plus_4",
+      "isCedolareSecca": "false",
+      "monthlyRentEur": "1200.00",
+      "contractualNoticeMonths": "6",
+      "receiptDate": "2026-01-31"
+    }
+  },
+  "directoryNames": {
+    "en": "Italy Rental Notice & Deposit (IT)",
+    "zh-TW": "義大利租約解約通知期檢核",
+    "zh-CN": "意大利租约解约通知期核算",
+    "ja": "イタリア賃貸解約・敷金計算 (IT)",
+    "ko": "이탈리아 임대 해지·보증금 계산기",
+    "es": "Preaviso y fianza alquiler (Italia)",
+    "pt": "Aviso prévio e caução (Itália)",
+    "fr": "Préavis & dépôt de garantie (Italie)",
+    "de": "Mietkündigung & Kaution (Italien)",
+    "it": "Preavviso & Deposito Affitto (IT)",
+    "ru": "Расторжение аренды и залог (Италия)",
+    "tr": "İtalya Kira Fesih ve Depozito",
+    "ar": "إشعار إنهاء الإيجار والضمان (إيطاليا)",
+    "hi": "इटली किराया नोटिस और जमा कैलकुलेटर",
+    "bn": "ইতালি ভাড়া নোটিশ ও জামানত হিসাব",
+    "id": "Hitung Pemberitahuan Sewa & Deposit (Italia)",
+    "vi": "Tính báo trước thuê nhà & cọc (Ý)",
+    "th": "คำนวณแจ้งยกเลิกเช่าและเงินมัดจำ (อิตาลี)"
+  },
+  "lawScopeZh": "義大利 2026 住宅租約提前解約試算：Legge 431/1998 法定 6 個月通知期（4+4／3+2）與約定 1–6 個月預告期、Agenzia delle Entrate Modello RLI 提前解約登記稅 €67（Cedolare Secca 免稅 €0）、終止日後 30 天 RLI 申報期限、通知期租金總義務與 Legge 392/1978 3 個月押金上限之桌機雙欄、手機觸控與 A4 列印",
+  "taskSummaryZh": "義大利住宅租約解約預告期、RLI €67／€0 登記稅、30 天申報期限與預告期租金總額 2026 即時試算、情境預設、CSV 匯出與 A4 列印",
+  "phoneMinimumZh": "觸控目標 ≥ 44px，首屏即見 3 項核心 KPI 指標（RLI 解約稅、預告期租金、終止日／RLI 期限）與完整明細",
+  "phoneReasonZh": "行動裝置快速檢核義大利租約解約預告期、RLI €67/€0 登記稅與 30 天申報截止日",
+  "desktopReasonZh": "桌面瀏覽器核對 2026 義大利 Legge 431/1998 與 Agenzia delle Entrate Modello RLI 條文、試算明細與 A4 列印存檔",
+  "juryNote": "Pending R1 audit"
+}

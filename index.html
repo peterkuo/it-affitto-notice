@@ -1,22 +1,26 @@
 <!doctype html>
-<html lang="en">
+<html lang="it" data-region="IT">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="IT Rental Notice &amp; Deposit — checks Italian residential lease notice periods (4+4, 3+2, transitorio, studenti), 3-month deposit cap, and MEF statutory interest offline.">
+  <meta name="theme-color" content="#15803d">
+  <meta name="description" content="Calcola offline 2026 preavviso disdetta affitto Italia (Legge 431/1998: 6 mesi, 4+4, 3+2, transitorio), imposta risoluzione RLI €67 vs €0 cedolare secca, termine 30 giorni e canoni dovuti.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="IT Rental Notice &amp; Deposit">
-  <meta property="og:description" content="Check Italian residential lease notice deadlines (L. 431/1998), 3-month deposit cap (L. 392/1978), and MEF 2025–2026 statutory interest offline.">
-  <title>IT Rental Notice &amp; Deposit</title>
+  <meta property="og:title" content="Preavviso &amp; RLI Affitto 2026 (Italia)">
+  <meta property="og:description" content="Calcolatore offline 2026 Legge 431/1998 &amp; Agenzia delle Entrate Modello RLI: preavviso 6 mesi, €67 ordinario vs €0 cedolare secca, scadenza 30 giorni.">
+  <title>Preavviso &amp; RLI Affitto 2026 (IT)</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://taione.goatcounter.com; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icons/app-192.png">
+  <link rel="icon" href="./icons/app-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./icons/app-180.png">
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-shell.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
   <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
@@ -25,220 +29,198 @@
   <!-- /web:head -->
 </head>
 <body>
-  <main>
+  <a class="skip-link" href="#main" data-text="skipToMain">Vai al calcolatore</a>
+  <main id="main">
     <header class="topbar">
       <div class="brand">
         <div class="title-row">
-          <strong id="appTitle">IT Rental Notice &amp; Deposit</strong>
-          <span class="region-badge" data-text="regionBadge">Italy · IT</span>
+          <svg class="brand-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5"></rect>
+            <path d="M6 18V10l6-4.5L18 10v8M10 18v-5h4v5" fill="none"></path>
+          </svg>
+          <strong data-text="appName">Preavviso &amp; RLI Affitto 2026</strong>
         </div>
-        <span class="ver-wrap" dir="ltr">
-          <small id="version"></small>
-          <small class="beta-tag">· Beta</small>
-          <small class="byline">by TaiOne</small>
-        </span>
+        <span class="sub" data-text="appSub">Legge 431/1998 · Preavviso 6 mesi · RLI €67 / €0 Cedolare · Scadenza 30 gg</span>
       </div>
       <div class="top-actions">
-        <select id="language" aria-label="Language"></select>
-        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+        <label class="sr-only" for="langSelect" data-text="langLabel">Lingua</label>
+        <select id="langSelect" class="lang-select" aria-label="Language">
+          <option value="it" selected>IT</option>
+          <option value="en">EN</option>
+          <option value="zh-TW">繁體中文</option>
+        </select>
+        <a id="offline" class="btn-ghost" href="./offline.html" download="it-affitto-notice-offline.html" data-text="offlineSave" data-title="offlineTitle">Versione offline</a>
+        <button id="aboutBtn" type="button" class="btn-ghost" data-text="about">Info</button>
       </div>
     </header>
 
-    <section class="card hero-card" aria-live="polite">
-      <div class="hero-head">
-        <span id="heroLabel" class="label" data-text="heroLabelNotice">Earliest legal move-out date</span>
-        <span id="noticeStatusPill" class="status-pill" data-status="ready">Notice plan ready</span>
-      </div>
-      <div class="hero-metric">
-        <output id="heroDateValue" dir="ltr">2027-06-27</output>
-        <span id="noticeSub" class="sub-metric"></span>
-      </div>
-      <div class="hero-foot">
-        <div class="foot-pair">
-          <span class="muted" data-text="cycleEndLabel">Next lease cycle end</span>
-          <strong id="cycleEndValue" class="num" dir="ltr">—</strong>
-        </div>
-        <div class="foot-pair foot-right">
-          <span class="muted" data-text="cycleDeadlineLabel">Renewal cutoff</span>
-          <strong id="cycleDeadlineValue" class="num" dir="ltr">—</strong>
-        </div>
-      </div>
+    <div class="law-banner" role="note">
+      <span class="law-pill" data-text="lawBadge">Legge 431/1998 &amp; Agenzia delle Entrate 2026: Preavviso 6m · RLI €67 ordinario / €0 cedolare secca · Invio RLI entro 30 gg</span>
+    </div>
+
+    <div id="alertHost" class="alert-host" aria-live="polite"></div>
+
+    <section class="mobile-summary-strip" aria-label="Riepilogo Disdetta Affitto">
+      <div class="ms-item"><span data-text="msRliTax">Tassa RLI</span><strong id="msRliTaxVal">€0.00</strong></div>
+      <div class="ms-item"><span data-text="msRentLiab">Canoni Preavviso</span><strong id="msRentLiabVal">€6,000.00</strong></div>
+      <div class="ms-item"><span data-text="msExitDate">Fine Locazione</span><strong id="msExitDateVal">2026-07-15</strong></div>
     </section>
 
-    <section class="card controls-card">
-      <div class="field">
-        <span class="label" data-text="leaseTypeLabel">Italian lease type (L. 431/1998)</span>
-        <div class="lease-grid" role="group">
-          <button type="button" class="seg-btn" data-lease="4+4">
-            <strong data-text="lease44">4+4 Libero</strong>
-            <small data-text="lease44Sub">6m std</small>
-          </button>
-          <button type="button" class="seg-btn" data-lease="3+2">
-            <strong data-text="lease32">3+2 Concordato</strong>
-            <small data-text="lease32Sub">6m std</small>
-          </button>
-          <button type="button" class="seg-btn" data-lease="transitorio">
-            <strong data-text="leaseTrans">Transitorio</strong>
-            <small data-text="leaseTransSub">3m std</small>
-          </button>
-          <button type="button" class="seg-btn" data-lease="studenti">
-            <strong data-text="leaseStud">Studenti</strong>
-            <small data-text="leaseStudSub">3m std</small>
-          </button>
+    <div class="calc-grid">
+      <section class="panel inputs-panel" aria-labelledby="inputsHeading">
+        <div class="section-head">
+          <h1 id="inputsHeading" data-text="inputsHeading">Contratto, Regime Fiscale e Preavviso (2026)</h1>
+          <button id="resetBtn" type="button" class="btn-sm" data-text="resetBtn">Ripristina</button>
         </div>
-      </div>
 
-      <div class="field">
-        <div class="inline-head">
-          <span class="label" data-text="noticeMonthsLabel">Contractual / statutory notice</span>
-          <div class="pill-row" role="group">
-            <button type="button" class="pill-sm" data-notice="1" data-text="notice1m">1 mo</button>
-            <button type="button" class="pill-sm" data-notice="2" data-text="notice2m">2 mo</button>
-            <button type="button" class="pill-sm" data-notice="3" data-text="notice3m">3 mo</button>
-            <button type="button" class="pill-sm" data-notice="6" data-text="notice6m">6 mo</button>
+        <div class="preset-row" role="group" aria-label="Scenari rapidi">
+          <button type="button" class="chip" data-preset="ordinary44" data-text="presetOrd44">4+4 Ordinario €67</button>
+          <button type="button" class="chip" data-preset="cedolare44" data-text="presetCed44">4+4 Cedolare €0</button>
+          <button type="button" class="chip" data-preset="concordato32" data-text="presetConc32">3+2 (3m · €800)</button>
+          <button type="button" class="chip" data-preset="rliMonthEnd" data-text="presetMonthEnd">Fine Mese RLI 30g</button>
+        </div>
+
+        <div class="fields-grid">
+          <div class="field field-wide">
+            <label for="contractType" data-text="lblContractType">Tipo di contratto (L. 431/1998)</label>
+            <select id="contractType" name="contractType">
+              <option value="4_plus_4" data-text="opt44" selected>4+4 Canone Libero (6m)</option>
+              <option value="3_plus_2" data-text="opt32">3+2 Concordato (6m)</option>
+              <option value="transitorio" data-text="optTrans">Transitorio (3m)</option>
+            </select>
+            <small class="hint" data-text="hintContractType">Preavviso legale: 6 mesi per 4+4 e 3+2; 3 mesi per transitorio (salvo clausola più breve per l'inquilino).</small>
           </div>
-        </div>
-        <small id="noticeStdHint" class="muted"></small>
-      </div>
 
-      <div class="field">
-        <span class="label" data-text="calcModeLabel">What are you checking?</span>
-        <div class="mode-row" role="group">
-          <button type="button" class="mode-btn" data-mode="byNotice" data-text="modeByNotice">Send notice on date → Exit date</button>
-          <button type="button" class="mode-btn" data-mode="byExit" data-text="modeByExit">Target move-out → Deadline</button>
-        </div>
-      </div>
+          <div class="field field-wide">
+            <label for="isCedolareSecca" data-text="lblTaxRegime">Regime fiscale (Modello RLI)</label>
+            <select id="isCedolareSecca" name="isCedolareSecca">
+              <option value="true" data-text="optCedolare" selected>Cedolare Secca (€0 RLI)</option>
+              <option value="false" data-text="optOrdinary">Regime Ordinario (€67)</option>
+            </select>
+            <small class="hint" data-text="hintTaxRegime">In regime ordinario la risoluzione anticipata sconta €67 fissi (F24 Elide/RLI); in cedolare secca è €0.</small>
+          </div>
 
-      <div class="num-grid">
-        <div class="field">
-          <label for="startDate" class="label" data-text="startDateLabel">Lease start date</label>
-          <input id="startDate" type="date" min="2000-01-01" max="2040-12-31" value="2024-03-01">
-        </div>
+          <div class="field">
+            <label for="monthlyRentEur" data-text="lblRent">Canone mensile (EUR)</label>
+            <input id="monthlyRentEur" name="monthlyRentEur" type="text" inputmode="decimal" autocomplete="off" value="1000.00">
+            <small class="hint" data-text="hintRent">Canone mensile al netto spese condominiali (1–500000 EUR, senza separatore migliaia).</small>
+          </div>
 
-        <div class="field">
-          <label id="refDateLabel" for="refDate" class="label" data-text="refNoticeLabel">Notice receipt date (Raccomandata / PEC)</label>
-          <input id="refDate" type="date" min="2016-01-01" max="2045-12-31" value="2026-12-27">
-        </div>
+          <div class="field">
+            <label for="contractualNoticeMonths" data-text="lblNoticeMonths">Mesi di preavviso (1–6)</label>
+            <input id="contractualNoticeMonths" name="contractualNoticeMonths" type="text" inputmode="numeric" autocomplete="off" value="6">
+            <small class="hint" data-text="hintNoticeMonths">Preavviso contrattuale/legale in mesi interi (1–6; standard 6 mesi).</small>
+          </div>
 
-        <div class="field">
-          <label for="rent" class="label" data-text="rentLabel">Monthly rent (€, net of condo fees)</label>
-          <div class="stepper">
-            <button id="rentDown" type="button" aria-label="-50">−50</button>
-            <input id="rent" type="number" inputmode="numeric" min="100" max="50000" step="10" value="900">
-            <button id="rentUp" type="button" aria-label="+50">+50</button>
+          <div class="field field-wide">
+            <label for="receiptDate" data-text="lblReceiptDate">Data ricezione disdetta (A/R o PEC)</label>
+            <input id="receiptDate" name="receiptDate" type="date" autocomplete="off" value="2026-01-15">
+            <small class="hint" data-text="hintReceiptDate">Il preavviso decorre dalla data di ricezione della Raccomandata A/R o PEC da parte del locatore.</small>
           </div>
         </div>
 
-        <div class="field">
-          <label for="deposit" class="label" data-text="depositLabel">Security deposit paid (€)</label>
-          <div class="stepper">
-            <button id="depositDown" type="button" aria-label="-100">−100</button>
-            <input id="deposit" type="number" inputmode="numeric" min="0" max="200000" step="50" value="2700">
-            <button id="depositUp" type="button" aria-label="+100">+100</button>
+        <div class="storage-bar">
+          <label class="toggle-label">
+            <input id="saveToggle" type="checkbox">
+            <span data-text="saveToggle">Salva in questo browser</span>
+          </label>
+          <div class="clear-controls">
+            <button id="clearSavedBtn" type="button" class="btn-sm" hidden data-text="clearSaved">Elimina dati salvati</button>
+            <button id="confirmClearBtn" type="button" class="btn-sm btn-danger" hidden data-text="confirmClear">Conferma?</button>
+            <button id="cancelClearBtn" type="button" class="btn-sm" hidden data-text="cancelBtn">Annulla</button>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <section class="card chart-card">
-      <div class="chart-head">
-        <h2 class="chart-title" data-text="timelineTitle">Notice Timeline &amp; Deposit Cap (L. 392/1978)</h2>
-        <span id="capStatusPill" class="status-pill" data-status="safe">Within 3-month cap</span>
-      </div>
-
-      <div class="svg-wrap">
-        <svg id="timelineSvg" viewBox="0 0 640 108" role="img" aria-label="Notice timeline"></svg>
-      </div>
-
-      <div class="breakdown-grid">
-        <div class="bd-cell">
-          <span data-text="bdMaxCap">Max legal cap (3×)</span>
-          <strong id="bdMaxCap" class="num" dir="ltr">€2,700.00</strong>
+      <section class="panel results-panel" aria-labelledby="resultsHeading">
+        <div class="section-head">
+          <h2 id="resultsHeading" data-text="resultsHeading">Esito Disdetta, Costi e Scadenze RLI</h2>
+          <div class="action-row">
+            <button id="copyBtn" type="button" class="btn-sm" data-text="copyBtn">Copia</button>
+            <button id="csvBtn" type="button" class="btn-sm" data-text="csvBtn">Esporta CSV</button>
+            <button id="shareBtn" type="button" class="btn-sm" data-text="shareBtn">Condividi</button>
+            <button id="printBtn" type="button" class="btn-sm" data-text="printBtn">Stampa A4</button>
+          </div>
         </div>
-        <div class="bd-cell">
-          <span data-text="bdInterest">Statutory interest</span>
-          <strong id="bdInterest" class="num accent-text" dir="ltr">€0.00</strong>
-        </div>
-        <div class="bd-cell">
-          <span data-text="bdRefund">Total due back</span>
-          <strong id="bdRefund" class="num" dir="ltr">€2,700.00</strong>
-        </div>
-        <div class="bd-cell">
-          <span data-text="bdExcess">Deposit check</span>
-          <strong id="bdExcess" class="num" dir="ltr">—</strong>
-        </div>
-      </div>
 
-      <small id="interestRatesLine" class="muted num"></small>
+        <div id="statusBanner" class="status-banner" role="status" aria-live="polite"></div>
 
-      <div class="action-row">
-        <button id="copySummary" type="button" class="btn-secondary">
-          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-          <span data-text="copySummary">Copy summary</span>
-        </button>
-        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
-      </div>
-      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+        <div class="kpi-grid">
+          <div class="kpi kpi-primary">
+            <span class="kpi-label" data-text="kpiRliTax">Imposta Risoluzione RLI</span>
+            <strong id="kpiRliTaxVal" class="kpi-value">€0.00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiRentLiab">Canoni Periodo Preavviso</span>
+            <strong id="kpiRentLiabVal" class="kpi-value">€6,000.00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiTotalCost">Totale Uscita (Canoni + RLI)</span>
+            <strong id="kpiTotalCostVal" class="kpi-value">€6,000.00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiExitDate">Data Fine Locazione</span>
+            <strong id="kpiExitDateVal" class="kpi-value">2026-07-15</strong>
+          </div>
+        </div>
+
+        <div class="breakdown-block">
+          <h3 data-text="breakdownHeading">Dettaglio Normativo 2026 (L. 431/1998 &amp; RLI)</h3>
+          <dl class="kv-list">
+            <div><dt data-text="rowReceipt">Ricezione Disdetta (A/R o PEC)</dt><dd id="rowReceiptVal">—</dd></div>
+            <div><dt data-text="rowNoticeMonths">Preavviso Applicato / Legale</dt><dd id="rowNoticeMonthsVal">—</dd></div>
+            <div><dt data-text="rowExitDate">Data Risoluzione Contratto</dt><dd id="rowExitDateVal">—</dd></div>
+            <div><dt data-text="rowNoticeDays">Durata Esatta Preavviso (Giorni)</dt><dd id="rowNoticeDaysVal">—</dd></div>
+            <div><dt data-text="rowRliDeadline">Scadenza Modello RLI (+30 gg)</dt><dd id="rowRliDeadlineVal">—</dd></div>
+            <div><dt data-text="rowRliTax">Imposta di Registro Risoluzione</dt><dd id="rowRliTaxVal">—</dd></div>
+            <div><dt data-text="rowRentLiab">Obbligo Canoni di Preavviso</dt><dd id="rowRentLiabVal">—</dd></div>
+            <div><dt data-text="rowTotalCost">Costo Totale Risoluzione</dt><dd id="rowTotalCostVal">—</dd></div>
+            <div><dt data-text="rowDepositCap">Limite Deposito Cauzionale (3×)</dt><dd id="rowDepositCapVal">—</dd></div>
+            <div><dt data-text="rowAnnualRent">Canone Annuo di Riferimento (12×)</dt><dd id="rowAnnualRentVal">—</dd></div>
+          </dl>
+        </div>
+
+        <p id="toastStatus" class="toast-status" role="status" aria-live="polite"></p>
+        <div id="manualCopyBox" class="manual-copy-box" hidden>
+          <div class="section-head">
+            <label for="manualCopyArea" data-text="manualCopyLabel">Appunti bloccati — seleziona e copia il testo qui sotto:</label>
+            <button id="closeManualCopyBtn" type="button" class="btn-sm" data-text="close">Chiudi</button>
+          </div>
+          <textarea id="manualCopyArea" readonly rows="4"></textarea>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel sources-panel" aria-labelledby="sourcesHeading">
+      <h2 id="sourcesHeading" data-text="sourcesHeading">Fonti Ufficiali (2026) e Limiti di Applicazione</h2>
+      <p class="caveat" data-text="caveatText"></p>
+      <ul class="source-list">
+        <li><a href="https://www.agenziaentrate.gov.it/portale/web/guest/schede/fabbricatiterreni/registrazione-contratti-locazione/risoluzione-del-contratto" target="_blank" rel="noopener noreferrer">Agenzia delle Entrate — Risoluzione anticipata contratto di locazione (Modello RLI, €67 vs €0 cedolare secca, termine 30 giorni)</a></li>
+        <li><a href="https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1998-12-09;431" target="_blank" rel="noopener noreferrer">Normattiva — Legge 9 dicembre 1998, n. 431 (Preavviso legale 6 mesi, 4+4 e 3+2)</a></li>
+        <li><a href="https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1978-07-27;392" target="_blank" rel="noopener noreferrer">Normattiva — Legge 27 luglio 1978, n. 392, Art. 11 (Deposito cauzionale massimo 3 mensilità)</a></li>
+      </ul>
     </section>
   </main>
 
-  <dialog aria-labelledby="guide">
-    <form method="dialog">
-      <h2 id="guide" data-text="help">Help &amp; Italian Law Rules</h2>
-      <button id="close" aria-label="Close">×</button>
-    </form>
-
-    <button id="share" type="button" class="btn-secondary share-top">
-      <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
-      <span data-text="share">Share tool</span>
-    </button>
-
-    <section class="help-section">
-      <h3 data-text="lawHeading">Italian Statutory Constants (2025–2026)</h3>
-      <p data-text="lawNote1"></p>
-      <p data-text="lawNote2"></p>
-    </section>
-
-    <section class="help-section">
-      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
-      <p data-text="regionNotice"></p>
-    </section>
-
+  <dialog id="aboutDialog" aria-labelledby="aboutTitle">
+    <div class="dialog-head">
+      <h2 id="aboutTitle" data-text="about">Info</h2>
+      <button id="closeAboutBtn" type="button" class="btn-sm" data-text="close">Chiudi</button>
+    </div>
+    <p data-text="aboutBody"></p>
+    <p class="meta-line">Rule Set: <code>it-2026</code> · <span id="activeVersion">v003</span> · <a href="./LICENSE" dir="ltr">MIT License</a> · <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">webApps</a></p>
     <!-- web:install -->
-    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
-    <p data-text="browserUpdates"></p>
-    <span id="updateStatus" role="status"></span>
-    <a id="offline" href="./offline.html" download="it-affitto-notice.html">
-      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
-    </a>
-    <p data-text="downloadHelp"></p>
-    <details id="versions">
-      <summary data-text="pastTitle">Version history</summary>
-      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
-      <p data-text="pastHint"></p>
-      <p id="versionNotice" role="status" hidden></p>
-      <ul id="pastVersions"></ul>
-      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
-    </details>
-    <h3>iPhone / iPad</h3>
-    <p data-text="installApple"></p>
-    <h3>Android</h3>
-    <p data-text="installAndroid"></p>
+    <div class="update-row">
+      <span data-text="browserUpdates">Aggiornamenti automatici online</span>
+      <button id="update" type="button" class="btn-sm" hidden data-text="checkUpdate">Controlla aggiornamenti</button>
+      <span id="updateStatus" role="status" aria-live="polite"></span>
+    </div>
+    <div id="versions" hidden>
+      <p id="versionNotice"></p>
+      <div id="pastVersions"></div>
+      <button id="allVersions" type="button" class="btn-sm" hidden></button>
+    </div>
     <!-- /web:install -->
-
-    <footer>
-      <p data-text="author"></p>
-      <div class="footer-links">
-        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=it-affitto-notice&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
-        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
-      </div>
-    </footer>
   </dialog>
-
-  <div id="toast" popover="manual" role="status" aria-live="polite">
-    <span id="toastText"></span>
-    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
-  </div>
 </body>
 </html>

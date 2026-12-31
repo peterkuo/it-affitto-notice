@@ -1,0 +1,69 @@
+{
+  "version": "1.0.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "IT-AFFITTO-RENT: Strict positive EUR monthly rent parser (1.00..500000.00, 2dp / cents, ungrouped, unsigned)",
+      "regional": true
+    },
+    "contractTypeField": {
+      "kind": "field",
+      "basis": "Italian lease contract type enum (4_plus_4 / 3_plus_2 / transitorio)",
+      "regional": true
+    },
+    "isCedolareSeccaField": {
+      "kind": "field",
+      "basis": "Tax regime boolean: true (cedolare secca -> €0) vs false (ordinary -> €67.00)",
+      "regional": true
+    },
+    "monthlyRentField": {
+      "kind": "field",
+      "basis": "Monthly rent in EUR (1.00..500000.00, ungrouped, <=2dp)",
+      "regional": true
+    },
+    "noticeMonthsField": {
+      "kind": "field",
+      "basis": "Contractual notice months integer (1..6)",
+      "regional": true
+    },
+    "receiptDateField": {
+      "kind": "field",
+      "basis": "Strict UTC ISO YYYY-MM-DD notice receipt date (Raccomandata A/R or PEC)",
+      "regional": true
+    },
+    "noticeMonthsLowerBound": {
+      "kind": "boundary",
+      "basis": "Contractual notice months 1, 3, and 6 on €1,000/mo rent yield €1,000, €3,000, and €6,000 liability",
+      "regional": true
+    },
+    "shorterNoticeCliff44": {
+      "kind": "boundary",
+      "basis": "4+4 statutory 6-month notice cliff: <=5 months is shorter than statutory (true); 6 months equals statutory (false)",
+      "regional": true
+    },
+    "rentMinimumBound": {
+      "kind": "boundary",
+      "basis": "Minimum valid EUR 1.00/mo × 6 months = €6.00 (600 cents); €1.01 × 6 = €6.06",
+      "regional": true
+    }
+  }
+}
