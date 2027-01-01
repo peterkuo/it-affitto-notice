@@ -93,7 +93,8 @@ const messages = {
     clearCorruptOnly: 'Cancella solo memoria',
     resetInputsToo: 'Cancella e azzera campi',
     clearFailedNotice: 'Impossibile cancellare la memoria locale.',
-    retryClear: 'Riprova'
+    retryClear: 'Riprova',
+    shareApp: "Condividi questa app"
   },
   en: {
     name: 'English',
@@ -187,7 +188,8 @@ const messages = {
     clearCorruptOnly: 'Clear storage only',
     resetInputsToo: 'Clear & reset inputs',
     clearFailedNotice: 'Failed to clear local storage.',
-    retryClear: 'Retry'
+    retryClear: 'Retry',
+    shareApp: "Share this app"
   },
   'zh-TW': {
     name: '繁體中文',
@@ -281,7 +283,8 @@ const messages = {
     clearCorruptOnly: '僅清除儲存',
     resetInputsToo: '清除並重設欄位',
     clearFailedNotice: '無法清除本機儲存空間。',
-    retryClear: '重試'
+    retryClear: '重試',
+    shareApp: "分享這個 App"
   }
 };
 
